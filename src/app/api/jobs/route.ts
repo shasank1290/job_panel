@@ -2,12 +2,12 @@ import { NextResponse } from "next/server";
 import connectionToDatabase from "@/lib/mongodb";
 import Job from "@/models/Job";
 
+// Create a job
 export async function POST(req: Request) {
   try {
     await connectionToDatabase();
     const body = await req.json();
 
-    // extra backend validation
     if (!body.title || !body.location) {
       return NextResponse.json(
         { success: false, message: "Title and Location are required" },
@@ -16,7 +16,6 @@ export async function POST(req: Request) {
     }
 
     const job = await Job.create(body);
-
     return NextResponse.json({ success: true, job }, { status: 201 });
   } catch (error: any) {
     console.error("Error creating job:", error);
@@ -27,6 +26,7 @@ export async function POST(req: Request) {
   }
 }
 
+// Get all jobs
 export async function GET() {
   try {
     await connectionToDatabase();
