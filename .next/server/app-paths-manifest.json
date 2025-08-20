@@ -1,0 +1,6 @@
+{
+  "/admin/create/page": "app/admin/create/page.js",
+  "/admin/dashboard/page": "app/admin/dashboard/page.js",
+  "/page": "app/page.js",
+  "/jobs/[id]/page": "app/jobs/[id]/page.js"
+}
