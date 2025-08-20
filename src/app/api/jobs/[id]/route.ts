@@ -2,14 +2,17 @@ import { NextResponse } from "next/server";
 import connectionToDatabase from "@/lib/mongodb";
 import Job from "@/models/Job";
 
+interface JobRouteContext {
+  params: {
+    id: string;
+  };
+}
+
 // Get a single job
-export async function GET(
-  req: Request,
-  context: { params: { id: string } }
-) {
+export async function GET(req: Request, { params }: JobRouteContext) {
   try {
     await connectionToDatabase();
-    const job = await Job.findById(context.params.id);
+    const job = await Job.findById(params.id);
 
     if (!job) {
       return NextResponse.json(
@@ -29,19 +32,14 @@ export async function GET(
 }
 
 // Update a job
-export async function PUT(
-  req: Request,
-  context: { params: { id: string } }
-) {
+export async function PUT(req: Request, { params }: JobRouteContext) {
   try {
     await connectionToDatabase();
     const body = await req.json();
 
-    const updatedJob = await Job.findByIdAndUpdate(
-      context.params.id,
-      body,
-      { new: true }
-    );
+    const updatedJob = await Job.findByIdAndUpdate(params.id, body, {
+      new: true,
+    });
 
     if (!updatedJob) {
       return NextResponse.json(
@@ -61,13 +59,10 @@ export async function PUT(
 }
 
 // Delete a job
-export async function DELETE(
-  req: Request,
-  context: { params: { id: string } }
-) {
+export async function DELETE(req: Request, { params }: JobRouteContext) {
   try {
     await connectionToDatabase();
-    const deletedJob = await Job.findByIdAndDelete(context.params.id);
+    const deletedJob = await Job.findByIdAndDelete(params.id);
 
     if (!deletedJob) {
       return NextResponse.json(

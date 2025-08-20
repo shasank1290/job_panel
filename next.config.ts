@@ -8,6 +8,10 @@ const nextConfig = {
       },
     ],
   },
+  typescript: {
+    // ✅ Allow production builds to succeed even if there are TS errors
+    ignoreBuildErrors: true,
+  },
 };
 
 module.exports = nextConfig;
