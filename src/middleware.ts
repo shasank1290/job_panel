@@ -6,11 +6,12 @@ export async function middleware(req: NextRequest) {
   const token = await getToken({ req, secret: process.env.NEXTAUTH_SECRET });
   const { pathname } = req.nextUrl;
 
-  // Allow NextAuth routes, API routes, and static files
+  // Allow NextAuth routes, API routes, static files, and login page
   if (
     pathname.startsWith("/api/auth") ||
     pathname.startsWith("/_next") ||
-    pathname.startsWith("/favicon.ico")
+    pathname.startsWith("/favicon.ico") ||
+    pathname === "/admin/login" // 👈 don't protect login itself
   ) {
     return NextResponse.next();
   }
