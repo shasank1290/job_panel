@@ -53,8 +53,7 @@ function JobsBanner({ jobCount }: { jobCount: number }) {
     >
       <h1 className="text-3xl md:text-4xl font-bold">Product Management Jobs</h1>
       <p className="mt-2 text-lg opacity-90">
-        Discover exclusive opportunities curated specifically for Product Managers
-      </p>
+Discover  opportunities explicitly curated for aspiring product managers.      </p>
       <div className="mt-4 inline-block bg-white text-black font-medium px-4 py-2 rounded-lg shadow">
         🟢 Last Updated on {today}
       </div>
