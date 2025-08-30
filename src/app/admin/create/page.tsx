@@ -114,21 +114,67 @@ export default function CreateJob() {
         <h1 className="text-3xl font-extrabold text-gray-900 text-center">Create Job</h1>
         <p className="text-gray-500 text-center mb-2">Fill in job details below</p>
 
-        {/* Company Logo */}
-        <div className="flex flex-col">
-          <label className="text-gray-800 font-semibold mb-1">Company Logo</label>
-          <div className="flex items-center border border-gray-300 rounded-lg px-3 py-2 bg-gray-50 shadow-sm">
-            <IoMdBusiness className="text-gray-500" />
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/*"
-              className="ml-2 w-full text-gray-800"
-              onChange={handleFileUpload}
-            />
-          </div>
-          {uploading && <p className="text-sm text-blue-500 mt-1">Uploading...</p>}
-        </div>
+       {/* Company Logo */}
+<div className="flex flex-col">
+  <label className="text-gray-800 font-semibold mb-1">Company Logo</label>
+  <div
+    className="flex flex-col items-center justify-center border border-dashed border-gray-400 rounded-lg px-3 py-6 bg-gray-50 shadow-sm cursor-pointer text-center"
+    onClick={() => fileInputRef.current?.click()}
+    onPaste={async (e) => {
+      const items = e.clipboardData?.items;
+      if (!items) return;
+
+      for (const item of items) {
+        if (item.type.startsWith("image/")) {
+          const file = item.getAsFile();
+          if (!file) return;
+
+          setUploading(true);
+          const formData = new FormData();
+          formData.append("file", file);
+
+          try {
+            const res = await fetch("/api/upload", { method: "POST", body: formData });
+            const data = await res.json();
+            setUploading(false);
+
+            if (res.ok) {
+              setForm((prev) => ({ ...prev, companyLogo: data.url }));
+              toast.success("📋 Image pasted & uploaded successfully!");
+            } else {
+              toast.error("Upload failed: " + data.error);
+            }
+          } catch (err) {
+            setUploading(false);
+            toast.error("Upload failed");
+          }
+        }
+      }
+    }}
+  >
+    {form.companyLogo ? (
+      <img
+        src={form.companyLogo}
+        alt="Company Logo Preview"
+        className="w-20 h-20 object-contain border rounded-md"
+      />
+    ) : (
+      <p className="text-gray-500">
+        Click to upload or <span className="font-semibold">paste (Ctrl+V / ⌘+V)</span>
+      </p>
+    )}
+  </div>
+
+  <input
+    ref={fileInputRef}
+    type="file"
+    accept="image/*"
+    className="hidden"
+    onChange={handleFileUpload}
+  />
+
+  {uploading && <p className="text-sm text-blue-500 mt-1">Uploading...</p>}
+</div>
 
         {/* Job Title */}
         <div className="flex flex-col">
