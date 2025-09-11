@@ -88,6 +88,7 @@ export default function JobDetailPage() {
 
   // -------- Handle Form Submit --------
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    console.log("Form submitted to Google Sheets")
     e.preventDefault();
     if (isSubmitting) return; // 👈 prevent double submit
 
