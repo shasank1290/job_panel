@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, FormEvent, useRef } from "react";
+import { useState, FormEvent } from "react";
 import { IoMdBusiness } from "react-icons/io";
 import { MdTitle, MdLink, MdChecklist } from "react-icons/md";
 import { FaMapMarkerAlt, FaBriefcase, FaMoneyBill, FaClock } from "react-icons/fa";
@@ -10,10 +10,10 @@ export default function CreateJob() {
   const [form, setForm] = useState({
     companyLogo: "",
     title: "",
-    companyName: "",   // ✅ replaced description → companyName
+    companyName: "",
     location: "",
     level: "Entry",
-    timing: "Full-time", // ✅ new field
+    timing: "Full-time",
     pay: "",
     applyUrl: "",
     requirements: "",
@@ -21,35 +21,10 @@ export default function CreateJob() {
   const [notDisclosed, setNotDisclosed] = useState(true);
   const [uploading, setUploading] = useState(false);
 
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
-
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
   ) => {
     setForm({ ...form, [e.target.name]: e.target.value });
-  };
-
-  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    setUploading(true);
-    const formData = new FormData();
-    formData.append("file", file);
-
-    const res = await fetch("/api/upload", {
-      method: "POST",
-      body: formData,
-    });
-
-    const data = await res.json();
-    setUploading(false);
-
-    if (res.ok) {
-      setForm({ ...form, companyLogo: data.url });
-    } else {
-      toast.error("Upload failed: " + data.error);
-    }
   };
 
   const handleSubmit = async (e: FormEvent) => {
@@ -95,10 +70,6 @@ export default function CreateJob() {
         requirements: "",
       });
       setNotDisclosed(true);
-
-      if (fileInputRef.current) {
-        fileInputRef.current.value = "";
-      }
     } catch (error) {
       console.error(error);
       toast.error("Something went wrong!", { id: loadingToast });
@@ -114,67 +85,76 @@ export default function CreateJob() {
         <h1 className="text-3xl font-extrabold text-gray-900 text-center">Create Job</h1>
         <p className="text-gray-500 text-center mb-2">Fill in job details below</p>
 
-       {/* Company Logo */}
-<div className="flex flex-col">
-  <label className="text-gray-800 font-semibold mb-1">Company Logo</label>
-  <div
-    className="flex flex-col items-center justify-center border border-dashed border-gray-400 rounded-lg px-3 py-6 bg-gray-50 shadow-sm cursor-pointer text-center"
-    onClick={() => fileInputRef.current?.click()}
-    onPaste={async (e) => {
-      const items = e.clipboardData?.items;
-      if (!items) return;
+        {/* Company Logo — paste only */}
+        <div className="flex flex-col">
+          <label className="text-gray-800 font-semibold mb-1">Company Logo</label>
+          <div
+            className="flex flex-col items-center justify-center border border-dashed border-gray-400 rounded-lg px-3 py-6 bg-gray-50 shadow-sm text-center"
+            onPaste={async (e) => {
+              const items = e.clipboardData?.items;
+              if (!items) return;
 
-      for (const item of items) {
-        if (item.type.startsWith("image/")) {
-          const file = item.getAsFile();
-          if (!file) return;
+              for (const item of items) {
+                if (item.type.startsWith("image/")) {
+                  const file = item.getAsFile();
+                  if (!file) return;
 
-          setUploading(true);
-          const formData = new FormData();
-          formData.append("file", file);
+                  setUploading(true);
+                  const formData = new FormData();
+                  formData.append("file", file);
 
-          try {
-            const res = await fetch("/api/upload", { method: "POST", body: formData });
-            const data = await res.json();
-            setUploading(false);
+                  try {
+                    const res = await fetch("/api/upload", {
+                      method: "POST",
+                      body: formData,
+                    });
+                    const data = await res.json();
+                    setUploading(false);
 
-            if (res.ok) {
-              setForm((prev) => ({ ...prev, companyLogo: data.url }));
-              toast.success("📋 Image pasted & uploaded successfully!");
-            } else {
-              toast.error("Upload failed: " + data.error);
-            }
-          } catch (err) {
-            setUploading(false);
-            toast.error("Upload failed");
-          }
-        }
-      }
-    }}
-  >
-    {form.companyLogo ? (
-      <img
-        src={form.companyLogo}
-        alt="Company Logo Preview"
-        className="w-20 h-20 object-contain border rounded-md"
-      />
-    ) : (
-      <p className="text-gray-500">
-        Click to upload or <span className="font-semibold">paste (Ctrl+V / ⌘+V)</span>
-      </p>
-    )}
-  </div>
+                    if (res.ok) {
+                      setForm((prev) => ({ ...prev, companyLogo: data.url }));
+                      toast.success("📋 Image pasted & uploaded successfully!");
+                    } else {
+                      toast.error("Upload failed: " + data.error);
+                    }
+                  } catch (err) {
+                    setUploading(false);
+                    toast.error("Upload failed");
+                  }
+                }
+              }
+            }}
+          >
+            {form.companyLogo ? (
+              <img
+                src={form.companyLogo}
+                alt="Company Logo Preview"
+                className="w-20 h-20 object-contain border rounded-md"
+              />
+            ) : (
+              <p className="text-gray-500">
+                Paste an image here <span className="font-semibold">(Ctrl+V / ⌘+V)</span>
+              </p>
+            )}
+          </div>
 
-  <input
-    ref={fileInputRef}
-    type="file"
-    accept="image/*"
-    className="hidden"
-    onChange={handleFileUpload}
-  />
+          {uploading && <p className="text-sm text-blue-500 mt-1">Uploading...</p>}
+        </div>
 
-  {uploading && <p className="text-sm text-blue-500 mt-1">Uploading...</p>}
-</div>
+        {/* Company Name */}
+        <div className="flex flex-col">
+          <label className="text-gray-800 font-semibold mb-1">Company Name</label>
+          <div className="flex items-start border border-gray-300 rounded-lg px-3 py-2 bg-gray-50 shadow-sm">
+            <IoMdBusiness className="text-gray-500 mt-1" />
+            <input
+              name="companyName"
+              placeholder="Enter company name"
+              value={form.companyName}
+              onChange={handleChange}
+              className="ml-2 w-full bg-transparent border-none focus:outline-none text-gray-800"
+            />
+          </div>
+        </div>
 
         {/* Job Title */}
         <div className="flex flex-col">
@@ -185,21 +165,6 @@ export default function CreateJob() {
               name="title"
               placeholder="Enter job title"
               value={form.title}
-              onChange={handleChange}
-              className="ml-2 w-full bg-transparent border-none focus:outline-none text-gray-800"
-            />
-          </div>
-        </div>
-
-        {/* Company Name (replaces description) */}
-        <div className="flex flex-col">
-          <label className="text-gray-800 font-semibold mb-1">Company Name</label>
-          <div className="flex items-start border border-gray-300 rounded-lg px-3 py-2 bg-gray-50 shadow-sm">
-            <IoMdBusiness className="text-gray-500 mt-1" />
-            <input
-              name="companyName"
-              placeholder="Enter company name"
-              value={form.companyName}
               onChange={handleChange}
               className="ml-2 w-full bg-transparent border-none focus:outline-none text-gray-800"
             />
