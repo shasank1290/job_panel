@@ -51,7 +51,7 @@ function JobsBanner({ jobCount }: { jobCount: number }) {
       className="py-10 px-6 text-center rounded-b-2xl shadow-lg"
       style={{ backgroundColor: "#ffde59", color: "#000" }}
     >
-      <h1 className="text-3xl md:text-4xl font-bold">Product Management Jobs</h1>
+      <h1 className="text-3xl md:text-4xl font-bold"> Management Jobs</h1>
       <p className="mt-2 text-lg opacity-90">
 Discover  opportunities explicitly curated for aspiring product managers.      </p>
       <div className="mt-4 inline-block bg-white text-black font-medium px-4 py-2 rounded-lg shadow">
