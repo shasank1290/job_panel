@@ -32,7 +32,9 @@ function timeAgo(dateString?: string) {
   if (!dateString) return "";
   const date = new Date(dateString);
   const now = new Date();
-  const diff = Math.floor((now.getTime() - date.getTime()) / (1000 * 60 * 60 * 24));
+  const diff = Math.floor(
+    (now.getTime() - date.getTime()) / (1000 * 60 * 60 * 24)
+  );
   if (diff === 0) return "Posted today";
   if (diff === 1) return "Posted 1 day ago";
   return `Posted ${diff} days ago`;
@@ -53,7 +55,8 @@ function JobsBanner({ jobCount }: { jobCount: number }) {
     >
       <h1 className="text-3xl md:text-4xl font-bold">Product Management Jobs</h1>
       <p className="mt-2 text-lg opacity-90">
-Discover  opportunities explicitly curated for aspiring product managers.      </p>
+        Discover opportunities explicitly curated for aspiring product managers.
+      </p>
       <div className="mt-4 inline-block bg-white text-black font-medium px-4 py-2 rounded-lg shadow">
         🟢 Last Updated on {today}
       </div>
@@ -68,7 +71,7 @@ export default function UserJobs() {
   const [levelFilter, setLevelFilter] = useState("All Levels");
 
   // 🔹 Pagination
- const [currentPage, setCurrentPage] = useState(1);
+  const [currentPage, setCurrentPage] = useState(1);
   const jobsPerPage = 12; // fixed jobs per page (default 12)
 
   // 🔹 Reset filters handler
@@ -95,12 +98,25 @@ export default function UserJobs() {
 
   if (!data) return null;
 
-  // Get unique filter values
-  const locations = ["All Locations", ...new Set(data.map((job) => job.location))];
-  const levels = ["All Levels", ...new Set(data.map((job) => job.level || "Other"))];
+  // 🔹 SORT JOBS: Latest createdAt first
+  const sortedData = [...data].sort((a, b) => {
+    const dateA = new Date(a.createdAt ?? 0).getTime();
+    const dateB = new Date(b.createdAt ?? 0).getTime();
+    return dateB - dateA; // descending
+  });
+
+  // Get unique filter values from sorted data
+  const locations = [
+    "All Locations",
+    ...new Set(sortedData.map((job) => job.location)),
+  ];
+  const levels = [
+    "All Levels",
+    ...new Set(sortedData.map((job) => job.level || "Other")),
+  ];
 
   // Apply filters
-  const filteredJobs = data.filter((job) => {
+  const filteredJobs = sortedData.filter((job) => {
     return (
       (locationFilter === "All Locations" || job.location === locationFilter) &&
       (levelFilter === "All Levels" || job.level === levelFilter)
@@ -110,12 +126,15 @@ export default function UserJobs() {
   // 🔹 Pagination logic
   const totalPages = Math.ceil(filteredJobs.length / jobsPerPage);
   const startIndex = (currentPage - 1) * jobsPerPage;
-  const currentJobs = filteredJobs.slice(startIndex, startIndex + jobsPerPage);
+  const currentJobs = filteredJobs.slice(
+    startIndex,
+    startIndex + jobsPerPage
+  );
 
   return (
     <div>
       {/* Banner */}
-      <JobsBanner jobCount={data.length} />
+      <JobsBanner jobCount={sortedData.length} />
 
       {/* Filters */}
       <div className="flex flex-wrap justify-center gap-4 p-6">
@@ -149,67 +168,64 @@ export default function UserJobs() {
         >
           Reset Filters
         </button>
-
-        
       </div>
 
-    {/* Job Cards */}
-<div className="grid grid-cols-1 md:grid-cols-3 gap-6 p-6">
-  {currentJobs.map((job) => (
-    <Link
-      key={job._id}
-      href={`/jobs/${job._id}`}
-      className="p-5 border rounded-xl shadow bg-white flex flex-col gap-3 hover:shadow-lg transition cursor-pointer"
-    >
-      <div className="flex items-center gap-3">
-        {job.companyLogo && (
-          <Image
-            src={job.companyLogo}
-            alt="Company Logo"
-            width={50}
-            height={50}
-            className="w-12 h-12 object-contain rounded-md border"
-          />
-        )}
-        <div>
-          <h2 className="font-semibold text-lg">{job.title}</h2>
-          <p className="text-gray-500 text-sm">
-            {job.companyName?.slice(0, 40)}
-          </p>
-        </div>
-      </div>
+      {/* Job Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 p-6">
+        {currentJobs.map((job) => (
+          <Link
+            key={job._id}
+            href={`/jobs/${job._id}`}
+            className="p-5 border rounded-xl shadow bg-white flex flex-col gap-3 hover:shadow-lg transition cursor-pointer"
+          >
+            <div className="flex items-center gap-3">
+              {job.companyLogo && (
+                <Image
+                  src={job.companyLogo}
+                  alt="Company Logo"
+                  width={50}
+                  height={50}
+                  className="w-12 h-12 object-contain rounded-md border"
+                />
+              )}
+              <div>
+                <h2 className="font-semibold text-lg">{job.title}</h2>
+                <p className="text-gray-500 text-sm">
+                  {job.companyName?.slice(0, 40)}
+                </p>
+              </div>
+            </div>
 
-      {/* Tags */}
-      <div className="flex gap-2 flex-wrap">
-        {job.level && (
-          <span className="px-2 py-1 text-xs rounded-full bg-gray-100 text-gray-700 border">
-            {job.level}
-          </span>
-        )}
-         {job.jobType && (
-          <span className="px-2 py-1 text-xs rounded-full bg-gray-100 text-gray-700 border">
-            {job.jobType}
-          </span>
-        )}
-        {job.pay && (
-          <span className="px-2 py-1 text-xs rounded-full bg-gray-100 text-gray-700 border">
-            💰 {job.pay}
-          </span>
-        )}
-      </div>
+            {/* Tags */}
+            <div className="flex gap-2 flex-wrap">
+              {job.level && (
+                <span className="px-2 py-1 text-xs rounded-full bg-gray-100 text-gray-700 border">
+                  {job.level}
+                </span>
+              )}
+              {job.jobType && (
+                <span className="px-2 py-1 text-xs rounded-full bg-gray-100 text-gray-700 border">
+                  {job.jobType}
+                </span>
+              )}
+              {job.pay && (
+                <span className="px-2 py-1 text-xs rounded-full bg-gray-100 text-gray-700 border">
+                  💰 {job.pay}
+                </span>
+              )}
+            </div>
 
-      {/* Footer Row */}
-      <div className="flex justify-between items-center text-sm text-gray-600">
-        <div className="flex items-center gap-1">
-          <FaMapMarkerAlt className="text-gray-500" />
-          {job.location}
-        </div>
-        <p>{timeAgo(job.createdAt)}</p>
+            {/* Footer Row */}
+            <div className="flex justify-between items-center text-sm text-gray-600">
+              <div className="flex items-center gap-1">
+                <FaMapMarkerAlt className="text-gray-500" />
+                {job.location}
+              </div>
+              <p>{timeAgo(job.createdAt)}</p>
+            </div>
+          </Link>
+        ))}
       </div>
-    </Link>
-  ))}
-</div>
-
 
       {/* Pagination Controls */}
       <div className="flex justify-center items-center gap-4 p-6">
