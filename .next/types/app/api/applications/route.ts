@@ -1,4 +1,4 @@
-// File: C:\Users\hp\Desktop\job_panel\src\app\api\applications\route.ts
+// File: /Users/rajkumar/Desktop/job_panel/src/app/api/applications/route.ts
 import * as entry from '../../../../../src/app/api/applications/route.js'
 import type { NextRequest } from 'next/server.js'
 
